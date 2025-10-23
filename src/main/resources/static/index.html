@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <title>💬 Phòng chat chung (WebSocket)</title>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+    <style>
+        body {
+          font-family: Arial, sans-serif;
+          background-color: #f3f4f6;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+        }
+
+        #chat-container {
+          background: white;
+          width: 400px;
+          border-radius: 8px;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+
+        #chat-header {
+          background-color: #4a90e2;
+          color: white;
+          padding: 10px;
+          text-align: center;
+          font-size: 18px;
+          font-weight: bold;
+        }
+
+        #chat-box {
+          flex-grow: 1;
+          padding: 10px;
+          overflow-y: auto;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          background-color: #fafafa;
+        }
+
+        .message-wrapper {
+          display: flex;
+          width: 100%;
+        }
+
+        .message {
+          padding: 8px 12px;
+          border-radius: 10px;
+          max-width: 70%;
+          word-wrap: break-word;
+          font-size: 14px;
+          line-height: 1.4;
+        }
+
+        .self-wrapper {
+          justify-content: flex-end;
+        }
+
+        .self {
+          background-color: #dcf8c6;
+          border-bottom-right-radius: 0;
+          text-align: right;
+        }
+
+        .other-wrapper {
+          justify-content: flex-start;
+        }
+
+        .other {
+          background-color: #f1f0f0;
+          border-bottom-left-radius: 0;
+        }
+
+        #input-area {
+          display: flex;
+          padding: 10px;
+          gap: 5px;
+          background: #fff;
+          border-top: 1px solid #ddd;
+        }
+
+        #sender,
+        #message {
+          padding: 8px;
+          border: 1px solid #ccc;
+          border-radius: 6px;
+          font-size: 14px;
+        }
+
+        #sender {
+          width: 25%;
+        }
+
+        #message {
+          flex-grow: 1;
+        }
+
+        #send-btn {
+          padding: 8px 14px;
+          border: none;
+          background-color: #4a90e2;
+          color: white;
+          border-radius: 6px;
+          cursor: pointer;
+        }
+
+        #send-btn:hover {
+          background-color: #357abd;
+        }
+    </style>
+</head>
+
+<body>
+<div id="chat-container">
+    <div id="chat-header">💬 Phòng chat chung</div>
+
+    <div id="chat-box"></div>
+
+    <div id="input-area">
+        <input id="sender" type="text" placeholder="Tên bạn..." />
+        <input id="message" type="text" placeholder="Nhập tin nhắn..." />
+        <button id="send-btn">Gửi</button>
+    </div>
+</div>
+
+<script>
+    let stompClient = null;
+    let username = "";
+
+    function connect() {
+      // 👉 thay IP này bằng IP máy Spring Boot của Boss
+      const socket = new SockJS("/ws");
+      stompClient = Stomp.over(socket);
+
+      stompClient.connect({}, () => {
+        console.log("✅ Kết nối thành công tới server WebSocket");
+
+        stompClient.subscribe("/topic/messages", (msg) => {
+          const message = JSON.parse(msg.body);
+          showMessage(message);
+        });
+      });
+    }
+
+    function showMessage(message) {
+      const chatBox = document.getElementById("chat-box");
+      const wrapper = document.createElement("div");
+      const div = document.createElement("div");
+
+      // xử lý key viết hoa/thường
+      const sender = message.sender || message.SENDER || "Ẩn danh";
+      const content = message.content || message.CONTENT || "";
+
+      if (sender === username) {
+        wrapper.classList.add("message-wrapper", "self-wrapper");
+        div.classList.add("message", "self");
+      } else {
+        wrapper.classList.add("message-wrapper", "other-wrapper");
+        div.classList.add("message", "other");
+      }
+
+      div.textContent = sender + ": " + content;
+      wrapper.appendChild(div);
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage() {
+      const senderInput = document.getElementById("sender");
+      const msgInput = document.getElementById("message");
+
+      if (!stompClient || !stompClient.connected)
+        return alert("❌ Mất kết nối tới server!");
+
+      username = senderInput.value.trim() || "Ẩn danh";
+      const content = msgInput.value.trim();
+      if (content === "") return;
+
+      stompClient.send(
+        "/app/send",
+        {},
+        JSON.stringify({ sender: username, content })
+      );
+      msgInput.value = "";
+    }
+
+    document
+      .getElementById("send-btn")
+      .addEventListener("click", sendMessage);
+    document.getElementById("message").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    connect();
+</script>
+</body>
+</html>
