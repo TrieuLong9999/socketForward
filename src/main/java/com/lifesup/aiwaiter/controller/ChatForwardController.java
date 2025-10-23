@@ -29,8 +29,11 @@ public class ChatForwardController {
 
         // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
         messagingTemplate.convertAndSend("/topic/messages", message);
-
-        return ResponseEntity.ok("Đã gửi message tới WebSocket: " + content);
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
     }
 
     // api thêm sửa xóa card
@@ -43,7 +46,11 @@ public class ChatForwardController {
         // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
         messagingTemplate.convertAndSend("/topic/messages", message);
 
-        return ResponseEntity.ok("Đã gửi message tới WebSocket: " + content);
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
     }
     // api thêm sửa xóa card
     @PostMapping("delete-to-card")
@@ -55,7 +62,11 @@ public class ChatForwardController {
         // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
         messagingTemplate.convertAndSend("/topic/messages", message);
 
-        return ResponseEntity.ok("Đã gửi message tới WebSocket: " + content);
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
     }
     // api thêm sửa xóa card
     @PostMapping("update-to-card")
@@ -67,7 +78,11 @@ public class ChatForwardController {
         // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
         messagingTemplate.convertAndSend("/topic/messages", message);
 
-        return ResponseEntity.ok("Đã gửi message tới WebSocket: " + content);
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
     }
 
     @PostMapping("payment")
@@ -79,7 +94,11 @@ public class ChatForwardController {
         // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
         messagingTemplate.convertAndSend("/topic/messages", message);
 
-        return ResponseEntity.ok("Đã gửi message tới WebSocket: " + content);
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
     }
 
 
