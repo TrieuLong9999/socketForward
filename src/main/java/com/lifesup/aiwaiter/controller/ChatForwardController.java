@@ -101,5 +101,52 @@ public class ChatForwardController {
         return ResponseEntity.ok(dataReturn);
     }
 
+    // api add guest
+
+    @PostMapping("add-guest")
+    public ResponseEntity<?> addGuest(@RequestBody String content) {
+        // ✅ Tạo payload JSON gửi ra WebSocket
+        Map <String, Object> message = new HashMap<>();
+        message.put("sender", "System-add-guest");
+        message.put("content", content);
+        // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
+        messagingTemplate.convertAndSend("/topic/messages", message);
+
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
+    }
+    @PostMapping("edit-guest")
+    public ResponseEntity<?> editGuest(@RequestBody String content) {
+        // ✅ Tạo payload JSON gửi ra WebSocket
+        Map <String, Object> message = new HashMap<>();
+        message.put("sender", "System-edit-guest");
+        message.put("content", content);
+        // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
+        messagingTemplate.convertAndSend("/topic/messages", message);
+
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
+    }
+    @PostMapping("delete-guest")
+    public ResponseEntity<?> deleteGuest(@RequestBody String content) {
+        // ✅ Tạo payload JSON gửi ra WebSocket
+        Map <String, Object> message = new HashMap<>();
+        message.put("sender", "System-delete-guest");
+        message.put("content", content);
+        // ✅ Gửi broadcast tới tất cả client đang subscribe /topic/messages
+        messagingTemplate.convertAndSend("/topic/messages", message);
+
+        Map<String, Object> dataReturn = new HashMap<>();
+        dataReturn.put("status", 200);
+        dataReturn.put("message", "Thành công");
+        dataReturn.put("content", content);
+        return ResponseEntity.ok(dataReturn);
+    }
 
 }
